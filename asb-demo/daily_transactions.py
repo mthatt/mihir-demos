@@ -4,8 +4,8 @@ Daily transactions pipeline: a small Prefect demo.
     extract (x3 sources) -> validate (x3) -> combine -> summarise + flag_suspicious
                                                      -> load -> publish_report
 
-Run it locally:   python asb_demo.py
-Deploy it:        python asb_demo.py deploy
+Run it locally:   python daily_transactions.py
+Deploy it:        python daily_transactions.py deploy   (or: prefect deploy --all, using prefect.yaml)
 """
 
 import random
@@ -118,7 +118,7 @@ if __name__ == "__main__":
         # Deployment = this flow + where the code lives + where it runs + when.
         flow.from_source(
             source="https://github.com/mthatt/mihir-demos.git",
-            entrypoint="asb_demo.py:daily_transactions",
+            entrypoint="asb-demo/daily_transactions.py:daily_transactions",
         ).deploy(
             name="daily-transactions-ecs",
             work_pool_name="my-ecs-pool-new",

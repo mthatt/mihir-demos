@@ -1,0 +1,35 @@
+# The same deployment as the .deploy() call in daily_transactions.py, as YAML.
+# Apply it from this folder with:  prefect deploy --all
+
+name: asb-demo
+prefect-version: 3.7.4
+
+# Where the code lives: what the ECS task does before running the flow.
+pull:
+  - prefect.deployments.steps.git_clone:
+      id: clone
+      repository: https://github.com/mthatt/mihir-demos.git
+      branch: main
+  - prefect.deployments.steps.set_working_directory:
+      directory: "{{ clone.directory }}/asb-demo"
+
+deployments:
+  - name: daily-transactions-ecs
+    description: Daily transactions pipeline (demo)
+    entrypoint: daily_transactions.py:daily_transactions
+    tags: [demo]
+
+    # With what defaults
+    parameters:
+      threshold: 10000
+
+    # When
+    schedules:
+      - cron: "0 * * * *" # hourly
+        timezone: Pacific/Auckland
+
+    # Where it runs
+    work_pool:
+      name: my-ecs-pool-new
+      job_variables:
+        image: prefecthq/prefect:3-python3.12
