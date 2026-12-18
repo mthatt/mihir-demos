@@ -1,0 +1,35 @@
+# The same deployment as the .deploy() call in sequencing_qc.py, as YAML.
+# Apply it from this folder with:  prefect deploy --all
+
+name: genomics-demo
+prefect-version: 3.7.4
+
+# Where the code lives: what the ECS task does before running the flow.
+pull:
+  - prefect.deployments.steps.git_clone:
+      id: clone
+      repository: https://github.com/mthatt/mihir-demos.git
+      branch: main
+  - prefect.deployments.steps.set_working_directory:
+      directory: "{{ clone.directory }}/genomics-demo"
+
+deployments:
+  - name: sequencing-qc-ecs
+    description: Sequencing QC pipeline (demo, synthetic data)
+    entrypoint: sequencing_qc.py:sequencing_qc
+    tags: [demo]
+
+    # With what defaults
+    parameters:
+      min_coverage: 30
+
+    # When
+    schedules:
+      - cron: "0 * * * *" # hourly
+        timezone: Europe/London
+
+    # Where it runs
+    work_pool:
+      name: my-ecs-pool-new
+      job_variables:
+        image: prefecthq/prefect:3-python3.12
